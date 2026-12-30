@@ -1,0 +1,3 @@
+-std=c11
+-Iparser/include
+-Iparser/lexer/include

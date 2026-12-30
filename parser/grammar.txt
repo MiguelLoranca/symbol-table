@@ -1,0 +1,93 @@
+=======================================================================
+C-subset grammar (EBNF)
+Notation { x } = zero or more
+         [ x ] = optional
+         |     = or
+=======================================================================
+
+
+<program>     ::= { <function> | <declaration> }
+
+<function>    ::= <return_type> ID "(" <params> ")" <block>
+<return_type> ::= <datatype> | "void"
+
+<datatype>    ::= [ <sign> ] "char"
+                | [ <sign> ] "short" [ "int" ]
+                | [ <sign> ] "int"
+                | [ <sign> ] "long" [ "long" ] [ "int" ]
+                | <sign>
+                | "float"
+                | [ "long" ] "double"
+                | "_Bool"
+<sign>        ::= "signed" | "unsigned"
+
+<params>      ::= "void" | <param> { "," <param> }
+<param>       ::= <datatype> ID [ "[" "]" ]
+
+<declaration> ::= <datatype> ID [ "=" <expr> ] ";"
+                | <datatype> ID "[" INT_LITERAL "]" ";"
+
+<block>       ::= "{" { <declaration> | <statement> } "}"
+<statement>   ::= <block> | <if> | <for> | <while> | <do-while> | <return> | <expr_stmt> | <break> | <continue>
+
+<if>          ::= "if" "(" <expr> ")" <statement> [ "else" <statement> ]
+<for>         ::= "for" "(" <for_init> [ <expr> ] ";" [ <expr> ] ")" <statement>
+<while>       ::= "while" "(" <expr> ")" <statement>
+<do-while>    ::= "do" <statement> "while" "(" <expr> ")" ";"
+<for_init>    ::= <declaration> | <expr_stmt>
+<expr_stmt>   ::= [ <expr> ] ";"
+<return>      ::= "return" [ <expr> ] ";"
+<break>       ::= "break" ";"
+<continue>    ::= "continue" ";"
+
+
+<expr>        ::= <binary> [ <assign_op> <expr> ]
+<binary>      ::= <unary> { <binary_op> <unary> }
+<unary>       ::= "-" <unary> | <primary> [ "++" | "--" ]
+<primary>     ::= <literal>
+                | "(" <expr> ")"
+                | ID [ "[" <expr> "]" | "(" [ <args> ] ")" ]
+<literal>     ::= INT_LITERAL | FLOAT_LITERAL | CHAR_LITERAL
+<args>        ::= <expr> { "," <expr> }
+
+<assign_op>   ::= "=" | "+=" | "-="
+<binary_op>   ::= "==" | "!=" | "<" | ">" | "<=" | ">=" | "+" | "-" | "*" | "/" | "%"
+
+---------------------------
+perators    |   Precedence
+== !=       |   1
+< > <= >=   |   2
++ -         |   3
+* /         |   4
+
+examples:
+
+<expr>        ::= <binary> [ <assign_op> <expr> ]
+    binary expression, optionally followed by an assignment.
+    x + 1
+    x = 5
+    a = b = 0
+    a[i] += s * 2
+
+<binary>      ::= <unary> { <binary_op> <unary> }
+    one operand, followed by any number of "operator, operand" pairs.
+    x
+    a + b
+    i < n
+
+<unary>       ::= "-" <unary> | <primary> [ "++" | "--" ]
+    either a minus in front of another unary, or a primary with an optional ++ or -- after it.
+    -5
+    -(a + b)
+    i++
+
+<primary>     ::= INT_LITERAL
+                | "(" <expr> ")"
+                | ID [ "[" <expr> "]" | "(" [ <args> ] ")" ]
+    the smallest units. There are three options.
+    24
+    (a + b)
+    total
+    nums[i + 1]
+    reset()
+    max(a, b * 2)
